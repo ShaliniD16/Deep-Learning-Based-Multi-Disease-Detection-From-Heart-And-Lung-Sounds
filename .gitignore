@@ -1,0 +1,18 @@
+heartbeataudio/frontend/ai
+heartbeataudio/dataset
+voice/Respiratory_Sound_Database
+
+# datasets
+dataset/
+data/
+*.wav
+*.mp3
+
+
+
+# environments
+venv/
+env/
+
+# python cache
+__pycache__/

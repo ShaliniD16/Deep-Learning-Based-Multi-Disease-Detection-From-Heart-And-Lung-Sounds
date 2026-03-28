@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Your description">
+    <meta name="author" content="Your name">
+
+    <!-- OG Meta Tags to improve the way the post looks when you share the page on Facebook, Twitter, LinkedIn -->
+	<meta property="og:site_name" content="" /> <!-- website name -->
+	<meta property="og:site" content="" /> <!-- website link -->
+	<meta property="og:title" content=""/> <!-- title shown in the actual shared post -->
+	<meta property="og:description" content="" /> <!-- description shown in the actual shared post -->
+	<meta property="og:image" content="" /> <!-- image link, make sure it's jpg -->
+	<meta property="og:url" content="" /> <!-- where do you want your post to link to -->
+	<meta name="twitter:card" content="summary_large_image"> <!-- to have large image post format in Twitter -->
+    <!-- Styles -->
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link href="static/css/bootstrap.min.css" rel="stylesheet">
+    <link href="static/css/fontawesome-all.min.css" rel="stylesheet">
+    <link href="static/css/swiper.css" rel="stylesheet">
+	<link href="static/css/styles.css" rel="stylesheet">
+	
+	<!-- Favicon  -->
+    <link rel="icon" href="static/images/favicon.png">
+    <title>GASTRIC</title>
+    <script>
+      function setup() {
+          document.getElementById('buttonid').addEventListener('click', openDialog);
+          function openDialog() {
+              document.getElementById('fileid').click();
+          }
+          document.getElementById('fileid').addEventListener('change', submitForm);
+          function submitForm() {
+              document.getElementById('formid').submit();
+          }
+      }
+  </script> 
+  </head>
+  <body onload="loadModel()">
+     <!-- Header -->
+     <header class="ex-header">
+      <div class="container">
+          <div class="row">
+              <div class="col-xl-10 offset-xl-1">
+                  <h1>Heart disease prediction using Deep Learning</h1>
+              </div> <!-- end of col -->
+          </div> <!-- end of row -->
+      </div> <!-- end of container -->
+  </header> <!-- end of ex-header -->
+  <!-- end of header -->
+<br><br>
+    <!-- Basic -->
+    <div class="ex-basic-1 pt-5 pb-5">
+     
+    <div class="container">
+        <div class="row">
+          <div class="col-lg-10 col-xl-9 mx-auto">
+            <div class="card card-signin flex-row my-5">
+              <div class="card-img-left d-none d-md-flex">              
+              </div>
+              <div class="card-body">
+                <h5 class="card-title text-center font-weight-bold">Heart Rate</h5>
+                <div class="mx-auto" style="width: 350px;"><img src="/static/asset/labo.jpeg" class="img-fluid" alt="...">
+                </div>
+                <div class="row">
+                  <h1>Heart disease prediction using Deep Learning</h1>
+                  <br>
+                  Please upload an Heart beat sound.<br>
+                </div>
+                <hr>
+                <div class="row">
+                  <b style="color: #000000; font-size: 15px;">Attention :</b> The evaluation results are for reference only.
+                </div>
+                <div id="progress-box" style="display: none; text-align: center;">
+                  <img src="static/assets/loading.gif" id="model-load" width="50px" />
+                  <p style="color: black; font-size: small;">Loading model...</p>
+                </div>
+                  <hr>
+                  <div class="row">                    
+                  </div>
+                  <form action="/getImgmultiple/" enctype="multipart/form-data" method="post">
+                    <label for="image">Upload Images</label>
+                    <input type="file" name="image" id="image" multiple />
+                    <input type="submit" value="Upload" />
+                </form>
+                  <div class="row" style="display: none;" id="output-row">
+                    <div class="col">
+                      <div class="out-box" id="test-image-box" style="display: none;">
+                        <br />
+                        <img id='test-image' style="max-width: 300px; max-height: 250px"/>
+                        <p id="prediction"></p>
+                      </div>
+                    </div>
+                    <div class="col">
+                      <br />
+                      <div id="progress-prediction" style="display: none; text-align: center;">
+                        <img src="static/assets/loading.gif" width="50px" />
+                      </div>
+                      <div class="out-box" id="predict-box" style="display: none;">
+                        <p><b style="color: #000000; font-size: 15px;">Top-5 Predictions</b></p>
+                        <ul id="predict-list">
+                        </ul>
+                      </div>
+                    </div>
+                  </div>                 
+                  <hr>        
+                    <div class="row">
+                      
+                      <div class="col-6">
+                        <!-- <a class="btn btn-sm btn btn-outline-secondary btn-block text-uppercase" href="https://www.cancerimagingarchive.net/" role="button">TCIA</a> -->
+                      </div>
+                    </div>
+                    <br>
+                   </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+        
+    <!-- Footer -->
+    <div class="footer">
+        
+
+
+      <!-- Copyright -->
+      <div class="copyright">
+          <div class="container">
+              <div class="row">
+                  <div class="col-lg-12">
+                      <p class="p-small">Copyright © <a href="#your-link">2025</a></p>
+                  </div> <!-- end of col -->
+              </div> <!-- enf of row -->
+          </div> <!-- end of container -->
+      </div> <!-- end of copyright --> 
+      <!-- end of copyright -->
+      
+  
+      <!-- Back To Top Button -->
+     
+      <!-- end of back to top button -->
+        
+      <!-- Scripts -->
+      <script src="static/js/bootstrap.min.js"></script> <!-- Bootstrap framework -->
+      <script src="static/js/swiper.min.js"></script> <!-- Swiper for image and text sliders -->
+      <script src="static/js/purecounter.min.js"></script> <!-- Purecounter counter for statistics numbers -->
+      <script src="static/js/scripts.js"></script> <!-- Custom scripts -->
+  </body>
+  </html>

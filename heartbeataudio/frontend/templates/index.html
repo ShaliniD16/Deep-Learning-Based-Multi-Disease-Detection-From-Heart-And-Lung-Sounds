@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Heart Sound Disease Prediction using Deep Learning">
+    <meta name="author" content="AI Health System">
+
+    <title>Heart Sound Analysis - AI HealthCare</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/css/fontawesome-all.min.css" rel="stylesheet">
+    
+    <link rel="icon" href="/static/images/favicon.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1419;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .mesh-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: 
+                radial-gradient(at 27% 37%, hsla(215, 98%, 61%, 0.15) 0px, transparent 50%),
+                radial-gradient(at 97% 21%, hsla(329, 78%, 65%, 0.12) 0px, transparent 50%),
+                radial-gradient(at 52% 99%, hsla(254, 89%, 67%, 0.13) 0px, transparent 50%),
+                radial-gradient(at 10% 29%, hsla(256, 81%, 64%, 0.11) 0px, transparent 50%),
+                radial-gradient(at 97% 96%, hsla(338, 100%, 67%, 0.1) 0px, transparent 50%),
+                radial-gradient(at 33% 50%, hsla(222, 90%, 68%, 0.14) 0px, transparent 50%),
+                radial-gradient(at 79% 53%, hsla(343, 85%, 62%, 0.12) 0px, transparent 50%);
+            background-color: #0f1419;
+        }
+
+        /* Animated orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: float 20s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: #7c5dfa;
+            top: -200px;
+            right: -150px;
+        }
+
+        .orb-2 {
+            width: 450px;
+            height: 450px;
+            background: #ec4899;
+            bottom: -150px;
+            left: -100px;
+            animation-delay: 5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -30px) scale(1.1); }
+            50% { transform: translate(-20px, 20px) scale(0.9); }
+            75% { transform: translate(20px, 30px) scale(1.05); }
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(15, 20, 25, 0.85);
+            padding: 20px 0;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            position: relative;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 22px;
+            color: #ffffff !important;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(124, 93, 250, 0.2);
+            border-color: rgba(124, 93, 250, 0.4);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        /* Header */
+        .page-header {
+            padding: 120px 0 60px;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 48px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 16px;
+            letter-spacing: -1.5px;
+        }
+
+        .page-header p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Main Content */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            padding: 40px 0 80px;
+        }
+
+        .upload-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 50px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .card-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: -0.8px;
+        }
+
+        .icon-wrapper {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .heart-icon {
+            font-size: 80px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .info-text {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 30px 0;
+        }
+
+        .warning-box {
+            background: rgba(236, 72, 153, 0.1);
+            border: 1px solid rgba(236, 72, 153, 0.3);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 30px;
+        }
+
+        .warning-box p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .warning-box b {
+            color: #fda4af;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 10px;
+            letter-spacing: -0.2px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.07);
+            border-color: #7c5dfa;
+            box-shadow: 0 0 0 3px rgba(124, 93, 250, 0.15);
+        }
+
+        .form-control::file-selector-button {
+            background: rgba(124, 93, 250, 0.2);
+            border: 1px solid rgba(124, 93, 250, 0.3);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: #a78bfa;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            margin-right: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control::file-selector-button:hover {
+            background: rgba(124, 93, 250, 0.3);
+            border-color: rgba(124, 93, 250, 0.5);
+        }
+
+        .btn-analyze {
+            width: 100%;
+            padding: 16px;
+            background: #7c5dfa;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: -0.3px;
+            box-shadow: 0 8px 20px rgba(124, 93, 250, 0.3);
+            margin-top: 10px;
+        }
+
+        .btn-analyze:hover {
+            background: #6b4de0;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(124, 93, 250, 0.4);
+        }
+
+        .btn-analyze:active {
+            transform: translateY(0);
+        }
+
+        /* Loading */
+        #progress-box {
+            text-align: center;
+            padding: 20px;
+        }
+
+        #progress-box img {
+            filter: brightness(0) invert(1);
+        }
+
+        #progress-box p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        /* Output Box */
+        #output-row {
+            margin-top: 30px;
+        }
+
+        .out-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 20px;
+        }
+
+        .out-box p {
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 12px;
+        }
+
+        .out-box b {
+            color: #ffffff;
+            font-size: 16px;
+        }
+
+        #predict-list {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0 0 0;
+        }
+
+        #predict-list li {
+            padding: 10px 0;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        #predict-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(15, 20, 25, 0.9);
+            padding: 30px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            position: relative;
+            z-index: 1;
+            margin-top: 60px;
+        }
+
+        .footer p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 36px;
+            }
+
+            .upload-card {
+                padding: 35px 25px;
+            }
+
+            .card-title {
+                font-size: 24px;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .nav-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Mesh Background -->
+    <div class="mesh-background"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center w-100">
+                <a class="navbar-brand" href="/">AI HealthCare</a>
+                <div class="nav-buttons">
+                    <a href="/resp" class="nav-btn">Lung Sound</a>
+                    <a href="/chatpage" class="nav-btn">Chat Page</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>Heart Sound Analysis</h1>
+            <p>Upload your heart sound audio file and let our AI analyze potential cardiac abnormalities</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <div class="upload-card">
+                <h2 class="card-title">Heart Sound Analyzer</h2>
+
+                <div class="icon-wrapper">
+                    <span class="heart-icon">❤️</span>
+                </div>
+
+                <p class="info-text">
+                    Please upload a <b>heart sound</b> audio file in WAV or MP3 format. Our deep learning model will analyze the recording for cardiac abnormalities including murmurs and arrhythmias.
+                </p>
+
+                <div class="divider"></div>
+
+                <div class="warning-box">
+                    <p><b>⚠️ Important:</b> The prediction results are for reference only and should not replace professional medical consultation. Always consult with a qualified healthcare provider.</p>
+                </div>
+
+                <!-- Loading Model Box -->
+                <div id="progress-box" style="display: none;">
+                    <img src="/static/assets/loading.gif" id="model-load" width="50px" />
+                    <p>Loading AI model...</p>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Upload Form -->
+                <form action="/getImg/" enctype="multipart/form-data" method="post">
+                    <div class="form-group">
+                        <label class="form-label">Upload Heart Sound Audio File</label>
+                        <input type="file" class="form-control" name="image" accept=".wav,.mp3" required>
+                    </div>
+
+                    <button type="submit" class="btn-analyze">Analyze Heart Sound</button>
+                </form>
+
+                <!-- Output Section -->
+                <div id="output-row" style="display: none;">
+                    <div class="out-box" id="test-image-box" style="display: none;">
+                        <p id="prediction"></p>
+                    </div>
+
+                    <div id="progress-prediction" style="display: none; text-align: center;">
+                        <img src="/static/assets/loading.gif" width="50px" style="filter: brightness(0) invert(1);" />
+                        <p style="color: rgba(255, 255, 255, 0.7); margin-top: 10px; font-size: 14px;">Analyzing audio...</p>
+                    </div>
+
+                    <div class="out-box" id="predict-box" style="display: none;">
+                        <p><b>Prediction Results</b></p>
+                        <ul id="predict-list"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="container">
+            <p>© 2026 AI HealthCare System</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/bootstrap.min.js"></script>
+    <script src="/static/js/scripts.js"></script>
+</body>
+</html>

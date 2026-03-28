@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Heart Sound Analysis Result - AI HealthCare</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap -->
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1419;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .mesh-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: 
+                radial-gradient(at 27% 37%, hsla(215, 98%, 61%, 0.15) 0px, transparent 50%),
+                radial-gradient(at 97% 21%, hsla(329, 78%, 65%, 0.12) 0px, transparent 50%),
+                radial-gradient(at 52% 99%, hsla(254, 89%, 67%, 0.13) 0px, transparent 50%),
+                radial-gradient(at 10% 29%, hsla(256, 81%, 64%, 0.11) 0px, transparent 50%),
+                radial-gradient(at 97% 96%, hsla(338, 100%, 67%, 0.1) 0px, transparent 50%),
+                radial-gradient(at 33% 50%, hsla(222, 90%, 68%, 0.14) 0px, transparent 50%),
+                radial-gradient(at 79% 53%, hsla(343, 85%, 62%, 0.12) 0px, transparent 50%);
+            background-color: #0f1419;
+        }
+
+        /* Animated orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: float 20s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: #7c5dfa;
+            top: -200px;
+            right: -150px;
+        }
+
+        .orb-2 {
+            width: 450px;
+            height: 450px;
+            background: #ec4899;
+            bottom: -150px;
+            left: -100px;
+            animation-delay: 5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -30px) scale(1.1); }
+            50% { transform: translate(-20px, 20px) scale(0.9); }
+            75% { transform: translate(20px, 30px) scale(1.05); }
+        }
+
+        /* Header */
+        .page-header {
+            padding: 80px 0 40px;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 42px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 10px;
+            letter-spacing: -1.2px;
+        }
+
+        .page-header p {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Main Content */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            padding: 20px 0 80px;
+        }
+
+        .results-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 50px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: -0.8px;
+        }
+
+        /* Diagnosis Box */
+        .diagnosis-box {
+            background: rgba(124, 93, 250, 0.15);
+            border: 1px solid rgba(124, 93, 250, 0.3);
+            border-left: 4px solid #7c5dfa;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .diagnosis-box h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .diagnosis {
+            font-size: 32px;
+            font-weight: 800;
+            color: #a78bfa;
+            margin: 0;
+            letter-spacing: -0.8px;
+        }
+
+        /* Medical Report */
+        .report-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 4px solid #ec4899;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .report-box h4 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        .report-box hr {
+            border: none;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 20px 0;
+        }
+
+        .report-box p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 18px;
+        }
+
+        .report-box b {
+            color: #fda4af;
+            font-weight: 700;
+        }
+
+        /* Audio Player */
+        .audio-section {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .audio-section p {
+            font-size: 15px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 15px;
+        }
+
+        audio {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 12px;
+            filter: invert(1) hue-rotate(180deg);
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 35px 0;
+        }
+
+        /* Feature Images */
+        .features-section {
+            margin-bottom: 35px;
+        }
+
+        .feature-title {
+            text-align: center;
+            font-weight: 700;
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 15px;
+            letter-spacing: -0.3px;
+        }
+
+        .feature-img {
+            width: 100%;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-action {
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            letter-spacing: -0.3px;
+        }
+
+        .btn-primary-action {
+            background: #7c5dfa;
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 8px 20px rgba(124, 93, 250, 0.3);
+        }
+
+        .btn-primary-action:hover {
+            background: #6b4de0;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(124, 93, 250, 0.4);
+            color: #ffffff;
+        }
+
+        .btn-secondary-action {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .btn-secondary-action:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            color: #ffffff;
+        }
+
+        /* Footer Note */
+        .footer-note {
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(236, 72, 153, 0.05);
+            border: 1px solid rgba(236, 72, 153, 0.15);
+            border-radius: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 32px;
+            }
+
+            .results-card {
+                padding: 35px 25px;
+            }
+
+            .section-title {
+                font-size: 20px;
+            }
+
+            .diagnosis {
+                font-size: 26px;
+            }
+
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Mesh Background -->
+    <div class="mesh-background"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>❤️ Heart Sound Analysis</h1>
+            <p>AI-based Cardiac Sound Analysis using Deep Learning</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <div class="results-card">
+                
+                <h2 class="section-title">Analysis Complete</h2>
+
+                <!-- Diagnosis Result -->
+                <div class="diagnosis-box">
+                    <h3>Predicted Heart Condition</h3>
+                    <div class="diagnosis">🩺 {{ pred }}</div>
+                </div>
+
+                <!-- Medical Report Section -->
+                <div class="report-box">
+                    <h4>📋 Diagnostic Report</h4>
+                    <hr>
+
+                    <p><b>🧠 Meaning:</b><br> {{ report.meaning }}</p>
+
+                    <p><b>🫀 Possible Disease:</b><br> {{ report.disease }}</p>
+
+                    <p><b>⚠️ Common Symptoms:</b><br> {{ report.symptoms }}</p>
+
+                    <p><b>💊 Medical Suggestion:</b><br> {{ report.suggestion }}</p>
+                </div>
+
+                <!-- Audio Player -->
+                <div class="audio-section">
+                    <p><b>Uploaded Heartbeat Audio</b></p>
+                    <audio controls>
+                        <source src="{{ url }}" type="audio/mpeg">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Feature Visualization -->
+                <div class="features-section">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <h5 class="feature-title">MFCC Representation</h5>
+                            <img src="/static/mfcc.png" class="feature-img" alt="MFCC Features">
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <h5 class="feature-title">Spectrogram Representation</h5>
+                            <img src="/static/spectrogram.png" class="feature-img" alt="Spectrogram">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <a href="/upload2" class="btn-action btn-primary-action">🔄 Load New Audio</a>
+                    <a href="/index" class="btn-action btn-secondary-action">🏠 Back to Main Page</a>
+                </div>
+
+                <!-- Footer Note -->
+                <div class="footer-note">
+                    ⚠ This system is for research and educational purposes only. Please consult a qualified cardiologist for professional medical diagnosis.
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

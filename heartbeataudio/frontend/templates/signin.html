@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - AI HealthCare</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0f1419;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated Background */
+        .mesh-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: 
+                radial-gradient(at 27% 37%, hsla(215, 98%, 61%, 0.15) 0px, transparent 50%),
+                radial-gradient(at 97% 21%, hsla(329, 78%, 65%, 0.12) 0px, transparent 50%),
+                radial-gradient(at 52% 99%, hsla(254, 89%, 67%, 0.13) 0px, transparent 50%),
+                radial-gradient(at 10% 29%, hsla(256, 81%, 64%, 0.11) 0px, transparent 50%),
+                radial-gradient(at 97% 96%, hsla(338, 100%, 67%, 0.1) 0px, transparent 50%),
+                radial-gradient(at 33% 50%, hsla(222, 90%, 68%, 0.14) 0px, transparent 50%),
+                radial-gradient(at 79% 53%, hsla(343, 85%, 62%, 0.12) 0px, transparent 50%);
+            background-color: #0f1419;
+        }
+
+        /* Animated orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.2;
+            animation: float 20s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: #7c5dfa;
+            top: -150px;
+            right: -100px;
+        }
+
+        .orb-2 {
+            width: 350px;
+            height: 350px;
+            background: #ec4899;
+            bottom: -100px;
+            left: -80px;
+            animation-delay: 5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -30px) scale(1.1); }
+            50% { transform: translate(-20px, 20px) scale(0.9); }
+            75% { transform: translate(20px, 30px) scale(1.05); }
+        }
+
+        /* Login Container */
+        .login-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+        }
+
+        /* Login Card */
+        .login {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 0;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .login > header {
+            background: rgba(124, 93, 250, 0.15);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 36px 40px;
+            text-align: center;
+        }
+
+        .login > header .logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .login > header h4 {
+            font-size: 15px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.3px;
+        }
+
+        /* Error Messages */
+        .error-message {
+            display: none;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin: 20px 40px;
+            color: #fca5a5;
+            font-size: 14px;
+            font-weight: 500;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .login.error_1 .error-message.error-1,
+        .login.error_2 .error-message.error-2 {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Form */
+        .login-form {
+            padding: 40px;
+        }
+
+        /* Input Container */
+        .input-group {
+            margin-bottom: 28px;
+            position: relative;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 10px;
+            letter-spacing: -0.2px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .login-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .login-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.07);
+            border-color: #7c5dfa;
+            box-shadow: 0 0 0 3px rgba(124, 93, 250, 0.15);
+        }
+
+        /* Submit Button */
+        .submit-container {
+            margin-top: 32px;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 16px;
+            background: #7c5dfa;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: -0.3px;
+            box-shadow: 0 8px 20px rgba(124, 93, 250, 0.3);
+        }
+
+        .login-button:hover {
+            background: #6b4de0;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(124, 93, 250, 0.4);
+        }
+
+        .login-button:active {
+            transform: translateY(0);
+        }
+
+        /* Footer Text */
+        .footer-text {
+            text-align: center;
+            margin-top: 28px;
+            padding-top: 28px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .footer-text a {
+            color: #a78bfa;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .footer-text a:hover {
+            color: #c4b5fd;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .login-container {
+                max-width: 100%;
+                padding: 15px;
+            }
+
+            .login-form {
+                padding: 30px 25px;
+            }
+
+            .login > header {
+                padding: 30px 25px;
+            }
+
+            .error-message {
+                margin: 15px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mesh Background -->
+    <div class="mesh-background"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="login-container">
+        <section class="login" id="login">
+            <header>
+                <div class="logo">AI HealthCare</div>
+                <h4>Sign in to your account</h4>
+            </header>
+
+            <!-- Error Messages -->
+            <div class="error-message error-1">
+                Invalid username or password!
+            </div>
+            <div class="error-message error-2">
+                Invalid or expired Token!
+            </div>
+
+            <form class="login-form" action="/signin" method="GET">
+                <div class="input-group">
+                    <label class="input-label">Username</label>
+                    <input type="text" class="login-input" name="user" placeholder="Enter your username" required autofocus/>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Password</label>
+                    <input type="password" class="login-input" name="password" placeholder="Enter your password" required/>
+                </div>
+
+                <div class="submit-container">
+                    <button type="submit" class="login-button">Sign In</button>
+                </div>
+
+                <div class="footer-text">
+                    Don't have an account? <a href="/logon">Sign Up</a>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        var form = document.getElementById('login');
+        
+        // Example: Trigger error (you can remove this in production)
+        // Uncomment to test error states:
+        // form.classList.add('error_1'); // or 'error_2'
+    </script>
+</body>
+</html>

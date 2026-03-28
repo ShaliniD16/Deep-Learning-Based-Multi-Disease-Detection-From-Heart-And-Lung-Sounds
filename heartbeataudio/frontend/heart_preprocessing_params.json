@@ -1,0 +1,1 @@
+{"sample_rate": 22050, "duration": 5, "n_mfcc": 52, "class_labels": ["normal", "murmur", "extrastole", "artifact", "extrahls"]}

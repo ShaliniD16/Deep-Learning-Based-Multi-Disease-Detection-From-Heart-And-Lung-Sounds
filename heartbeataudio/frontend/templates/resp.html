@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Lung Sound Analysis - AI HealthCare</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap -->
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1419;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .mesh-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: 
+                radial-gradient(at 27% 37%, hsla(215, 98%, 61%, 0.15) 0px, transparent 50%),
+                radial-gradient(at 97% 21%, hsla(329, 78%, 65%, 0.12) 0px, transparent 50%),
+                radial-gradient(at 52% 99%, hsla(254, 89%, 67%, 0.13) 0px, transparent 50%),
+                radial-gradient(at 10% 29%, hsla(256, 81%, 64%, 0.11) 0px, transparent 50%),
+                radial-gradient(at 97% 96%, hsla(338, 100%, 67%, 0.1) 0px, transparent 50%),
+                radial-gradient(at 33% 50%, hsla(222, 90%, 68%, 0.14) 0px, transparent 50%),
+                radial-gradient(at 79% 53%, hsla(343, 85%, 62%, 0.12) 0px, transparent 50%);
+            background-color: #0f1419;
+        }
+
+        /* Animated orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: float 20s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: #7c5dfa;
+            top: -200px;
+            right: -150px;
+        }
+
+        .orb-2 {
+            width: 450px;
+            height: 450px;
+            background: #ec4899;
+            bottom: -150px;
+            left: -100px;
+            animation-delay: 5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -30px) scale(1.1); }
+            50% { transform: translate(-20px, 20px) scale(0.9); }
+            75% { transform: translate(20px, 30px) scale(1.05); }
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(15, 20, 25, 0.85);
+            padding: 20px 0;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            position: relative;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 22px;
+            color: #ffffff !important;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(124, 93, 250, 0.2);
+            border-color: rgba(124, 93, 250, 0.4);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        /* Header */
+        .page-header {
+            padding: 100px 0 50px;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 42px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 10px;
+            letter-spacing: -1.2px;
+        }
+
+        .page-header p {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Main Content */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            padding: 20px 0 80px;
+        }
+
+        .analysis-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 50px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card-title {
+            font-size: 26px;
+            font-weight: 800;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 10px;
+            letter-spacing: -0.8px;
+        }
+
+        .card-subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 15px;
+            margin-bottom: 35px;
+            line-height: 1.6;
+        }
+
+        /* Icon */
+        .icon-wrapper {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .lung-icon {
+            font-size: 70px;
+        }
+
+        /* Upload Form */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.07);
+            border-color: #7c5dfa;
+            box-shadow: 0 0 0 3px rgba(124, 93, 250, 0.15);
+        }
+
+        .form-control::file-selector-button {
+            background: rgba(124, 93, 250, 0.2);
+            border: 1px solid rgba(124, 93, 250, 0.3);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: #a78bfa;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            margin-right: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control::file-selector-button:hover {
+            background: rgba(124, 93, 250, 0.3);
+            border-color: rgba(124, 93, 250, 0.5);
+        }
+
+        .btn-analyze {
+            width: 100%;
+            padding: 16px;
+            background: #7c5dfa;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: -0.3px;
+            box-shadow: 0 8px 20px rgba(124, 93, 250, 0.3);
+            margin-top: 10px;
+        }
+
+        .btn-analyze:hover {
+            background: #6b4de0;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(124, 93, 250, 0.4);
+        }
+
+        /* Error Message */
+        .error-message {
+            color: #fca5a5;
+            text-align: center;
+            font-size: 14px;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 10px;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 35px 0;
+        }
+
+        /* Results Section */
+        .result-box {
+            background: rgba(124, 93, 250, 0.15);
+            border: 1px solid rgba(124, 93, 250, 0.3);
+            border-left: 4px solid #7c5dfa;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .result-box h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .diagnosis-badge {
+            font-size: 28px;
+            font-weight: 800;
+            padding: 12px 24px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .badge-Healthy { 
+            background: rgba(34, 197, 94, 0.2); 
+            color: #86efac; 
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        
+        .badge-COPD, .badge-Pneumonia, .badge-Bronchiectasis, .badge-Bronchiolitis, .badge-URTI {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .filename {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 10px;
+        }
+
+        /* Report Box */
+        .report-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 4px solid #ec4899;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .report-box h4 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        .report-box hr {
+            border: none;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 20px 0;
+        }
+
+        .report-box p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 18px;
+        }
+
+        .report-box b {
+            color: #fda4af;
+            font-weight: 700;
+        }
+
+        /* Probability Table */
+        .probability-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .probability-box h4 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+        }
+
+        th {
+            background: rgba(124, 93, 250, 0.2);
+            color: #a78bfa;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            color: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Footer Note */
+        .footer-note {
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(236, 72, 153, 0.05);
+            border: 1px solid rgba(236, 72, 153, 0.15);
+            border-radius: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 32px;
+            }
+
+            .analysis-card {
+                padding: 35px 25px;
+            }
+
+            .card-title {
+                font-size: 22px;
+            }
+
+            .diagnosis-badge {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Mesh Background -->
+    <div class="mesh-background"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center w-100">
+                <a class="navbar-brand" href="/">AI HealthCare</a>
+                <a href="/index" class="nav-btn">❤️ Heart Sound</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>🫁 Respiratory Sound Analysis</h1>
+            <p>AI-powered diagnosis using lung sound analysis and deep learning</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <div class="analysis-card">
+                
+                <h2 class="card-title">Lung Sound Classification</h2>
+                <p class="card-subtitle">
+                    Upload a lung sound audio file (WAV format) to detect respiratory abnormalities using our deep learning model.
+                </p>
+
+                <div class="icon-wrapper">
+                    <span class="lung-icon">🫁</span>
+                </div>
+
+                <!-- Upload Form -->
+                <form action="{{ url_for('checkpredict') }}" method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <input type="file" class="form-control" name="file" accept=".wav" required />
+                    </div>
+                    <button type="submit" class="btn-analyze">Analyze Sound</button>
+                </form>
+
+                <!-- Error Message -->
+                {% if error %}
+                <p class="error-message">{{ error }}</p>
+                {% endif %}
+
+                {% if result %}
+
+                <div class="divider"></div>
+
+                <!-- Prediction Result -->
+                <div class="result-box">
+                    <h4>Prediction Result</h4>
+                    <div class="diagnosis-badge badge-{{ result }}">
+                        ✅ {{ result }}
+                    </div>
+                    <p class="filename">File: {{ filename }}</p>
+                </div>
+
+                <!-- Medical Report -->
+                {% if report %}
+                <div class="report-box">
+                    <h4>📋 Respiratory Diagnostic Report</h4>
+                    <hr>
+
+                    <p><b>🧠 Meaning:</b><br> {{ report.meaning }}</p>
+                    <p><b>🫁 Possible Disease:</b><br> {{ report.disease }}</p>
+                    <p><b>⚠️ Common Symptoms:</b><br> {{ report.symptoms }}</p>
+                    <p><b>💊 Medical Suggestion:</b><br> {{ report.suggestion }}</p>
+                </div>
+                {% endif %}
+
+                <!-- Probability Table -->
+                <div class="probability-box">
+                    <h4>📊 Prediction Probabilities</h4>
+                    <table>
+                        <tr>
+                            <th>Class</th>
+                            <th>Probability</th>
+                        </tr>
+                        {% for cls, prob in probabilities.items() %}
+                        <tr>
+                            <td>{{ cls }}</td>
+                            <td>{{ "%.4f"|format(prob) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+
+                {% endif %}
+
+                <!-- Footer Note -->
+                <div class="footer-note">
+                    ⚠ This system is for research and educational purposes only. Please consult a qualified medical professional for diagnosis.
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
